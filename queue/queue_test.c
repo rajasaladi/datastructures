@@ -8,12 +8,12 @@
 #include <stdio.h>
 #include "queue.h"
 
-void queue_test_display(void *p)
+static void queue_test_display(void *p)
 {
   printf(" %10d", *(int *)p);
 }
 
-void queue_test_empty_queue(queue_t q)
+static void queue_test_empty_queue(queue_t q)
 {
   int elem;
 
@@ -23,12 +23,148 @@ void queue_test_empty_queue(queue_t q)
   return;
 }
 
-/* Test Description: Verify 1000 Insert and 1000 Deletes */
-int queue_test_1000(queue_t q)
+static int queue_test_zero_queue_size()
+{
+  int test_status;
+  queue_t q;
+
+  /*
+   * Setting it to failed. Set it to zero in case of success.
+   * That way setting is done only in one place.
+  */
+  test_status = 1;
+
+  /* Check 1: Zero size queue */
+  printf("sanity.1: Checking queue of size zero\n");
+
+  printf("Creating a queue of size 0..\n");
+  q = queue_create(0, sizeof(int));
+  if (q) {
+    printf("Failed: Created queue with 0 size, expected to return NULL..\n");
+  } else {
+    /* Pass */
+    test_status = 0;
+    printf("Queue create check with zero size pass!\n");
+  }
+
+  /* Note: queue APIs should be able to handle NULL queue */
+  queue_test_empty_queue(q);
+  printf("Destroying queue..\n");
+  queue_destroy(q);
+
+  if (!test_status) {
+    printf("Test passed successfully!\n");
+  }
+
+  /* Adding extra new line for better look of the test output */
+  printf("\n");
+
+  return test_status;
+}
+
+static int queue_test_zero_element_size()
+{
+  int test_status;
+  queue_t q;
+
+  /*
+   * Setting it to failed. Set it to zero in case of success.
+   * That way setting is done only in one place.
+  */
+  test_status = 1;
+
+  /* Check 2: Zero size element */
+  printf("sanity.2: Checking queue of element size zero\n");
+
+  printf("Creating a queue of element size 0..\n");
+  q = queue_create(1, 0);
+  if (q) {
+    printf("Failed: Created queue with 0 element size, expected to return NULL..\n");
+  } else {
+    /* Pass */
+    test_status = 0;
+    printf("Queue create check with zero element size pass!\n");
+  }
+
+  /* Note: queue APIs should be able to handle NULL queue */
+  queue_test_empty_queue(q);
+  printf("Destroying queue..\n");
+  queue_destroy(q);
+
+  if (!test_status) {
+    printf("Test passed successfully!\n");
+  }
+
+  /* Adding extra new line for better look of the test output */
+  printf("\n");
+
+  return test_status;
+}
+
+static int queue_test_queue_size_one()
+{
+  int test_status;
+  int res, val;
+  queue_t q;
+
+  /*
+   * Setting it to failed. Set it to zero in case of success.
+   * That way setting is done only in one place.
+  */
+  test_status = 1;
+
+  /* Check 3: Create a queue of size 1 and push and pop 2 elements and check */
+  printf("sanity.3: Checking queue of size 1\n");
+
+  val = 1;
+  printf("Creating a queue of size 1..\n");
+  q = queue_create(1, sizeof(int));
+  if (!q) {
+    printf("Failed: Unable to create queue..\n");
+  } else if (EOK != (res = queue_enqueue(q, &val))) {
+    printf("Failed: Unable to push element.. err=%d\n", res);
+  } else if (EFULL != (res = queue_enqueue(q, &val))) {
+    printf("Failed: Rcvd other than EFULL on pushing second element to queue of size 1..%d\n", res);
+  } else if (EOK != (res = queue_dequeue(q, &val))) {
+    printf("Failed: Unable to pop element.. err=%d\n", res);
+  } else if (EEMPTY != (res = queue_dequeue(q, &val))) {
+    printf("Failed: Rcvd other than EEMPTY on popping second element from queue of size 1..%d\n", res);
+  } else {
+    /* Pass */
+    test_status = 0;
+    printf("Queue sanity check with size one pass!\n");
+  }
+
+  /* Note: queue APIs should be able to handle NULL queue */
+  queue_test_empty_queue(q);
+  printf("Destroying queue..\n");
+  queue_destroy(q);
+
+  if (!test_status) {
+    printf("Test passed successfully!\n");
+  }
+
+  /* Adding extra new line for better look of the test output */
+  printf("\n");
+
+  return test_status;
+}
+
+/* Test Description: Verify 1000 enqueues then followed by 1000 deqeues */
+static int queue_test_1000_enqueue_1000_dequeue()
 {
   int i, k, elem, res, test_status = 0; /* SUCCESS */
+  queue_t q;
 
-  printf("Queue Test 1: Verify 1000 inserts and 1000 deletes\n");
+  printf("Queue Test 1: Verify 1000 enqueues then followed by 1000 dequeues\n");
+
+  printf("Creating a queue of size 1000..\n");
+  q = queue_create(1000, sizeof(int));
+  if (!q) {
+    printf("Failed: Unable to create queue. Exiting test..\n");
+    return 1;
+  }
+
   printf("Inserting 1000 entries..\n");
   for (i = 1; i <= 1000; i++) {
     if ((res = queue_enqueue(q, (void *)&i))) {
@@ -37,49 +173,63 @@ int queue_test_1000(queue_t q)
     }
   }
 
-  queue_display(q, queue_test_display);
+  //queue_display(q, queue_test_display);
 
-  /* Dequeu only the entries enqueue, hence starting with i = i - 1.
+  /* Dequeue only the entries enqueued, hence starting with no. of elements(k) = i - 1.
    * This is in case, queue was full before pushing all 1000 entries
   */
   k = i - 1;
   printf("Deleting %d entries..\n", k);
   for (i = 1; i <= k; i++) {
     if ((res = queue_dequeue(q, (void *)&elem))) {
-      printf("Queue Test failed at %d. Queue is Empty! when not expected (err=%d)\n", i, res);
+      printf("Failed at %d. Queue is Empty! when not expected (err=%d)\n", i, res);
       test_status = 1;
       break;
     }
     if (i != elem) {
-      printf("Queue Test failed at %d. Received %d but expected %d\n", i, elem, i);
+      printf("Failed at %d. Received %d but expected %d\n", i, elem, i);
       test_status = 1;
       break;
     }
   }
 
-  queue_display(q, queue_test_display);
+  //queue_display(q, queue_test_display);
   queue_test_empty_queue(q);
+  printf("Destroying queue..\n");
+  queue_destroy(q);
 
   if (!test_status) {
-    printf("Test Passed Successfully!\n");
+    printf("Test passed successfully!\n");
   }
+
+  /* Adding extra new line for better look of the test output */
+  printf("\n");
 
   return test_status;
 }
 
-/* Test Description: Verify insert and delete 1000 times */
-int queue_test_insert_delete_1000(queue_t q)
+/* Test Description: Verify enqueue followed by dequeue 1000 times */
+static int queue_test_enqueue_dequeue_1000()
 {
   int i, elem, res, test_status = 0; /* SUCCESS */
+  queue_t q;
 
-  printf("Queue Test 2: Verify insert followed by delete 1000 times\n");
+  printf("Queue Test 2: Verify enqueue followed by dequeue 1000 times\n");
+
+  printf("Creating a queue of size 1..\n");
+  q = queue_create(1, sizeof(int));
+  if (!q) {
+    printf("Failed: Unable to create queue. Exiting test..\n");
+    return 1;
+  }
+
   for (i = 1; i <= 1000; i++) {
     if ((res = queue_enqueue(q, (void *)&i))) {
       printf("Queue test failed at %d. Queue is Full, when not expected! (err=%d)\n", i, res);
       test_status = 1;
       break;
     }
-    queue_display(q, queue_test_display);
+    //queue_display(q, queue_test_display);
     if ((res = queue_dequeue(q, (void *)&elem))) {
       printf("Queue test failed at %d. Queue is Empty, when not expected! (err=%d)\n", i, res);
       test_status = 1;
@@ -92,12 +242,29 @@ int queue_test_insert_delete_1000(queue_t q)
     }
   }
 
-  queue_display(q, queue_test_display);
+  //queue_display(q, queue_test_display);
   queue_test_empty_queue(q);
+  printf("Destroying queue..\n");
+  queue_destroy(q);
 
   if (!test_status) {
-    printf("Test Passed Successfully!\n");
+    printf("Test passed successfully!\n");
   }
+
+  /* Adding extra new line for better look of the test output */
+  printf("\n");
+
+  return test_status;
+}
+
+/* Test 0: Sanity tests */
+static int queue_test_sanity() {
+  int test_status;
+
+  test_status = 0;
+  test_status |= queue_test_zero_queue_size();
+  test_status |= queue_test_zero_element_size();
+  test_status |= queue_test_queue_size_one();
 
   return test_status;
 }
@@ -105,19 +272,15 @@ int queue_test_insert_delete_1000(queue_t q)
 int main()
 {
   int test_status;
-  queue_t q;
 
-  /* Initialize Queue */
-  q = queue_create(512, sizeof(int));
+  /* Test 0: Sanity tests */
+  test_status = queue_test_sanity();
 
-  /* Test 1: Verify 1000 Insert and 1000 Deletes */
-  test_status = queue_test_1000(q);
+  /* Test 1: Verify 1000 enqueues then followed by 1000 dequeues */
+  test_status |= queue_test_1000_enqueue_1000_dequeue();
 
-  /* Test 2: Verify insert and delete 1000 times */
-  test_status = queue_test_insert_delete_1000(q);
-
-  /* Destroy Queue */
-  queue_destroy(q);
+  /* Test 2: Verify enqueue followed by dequeue 1000 times */
+  test_status |= queue_test_enqueue_dequeue_1000();
 
   return test_status;
 }

@@ -10,8 +10,6 @@
 #include <string.h>
 #include <queue.h>
 
-#define DEFAULT_QSIZE      512
-
 typedef struct qnode_s qnode;
 struct qnode_s {
   qnode *next;
@@ -31,12 +29,14 @@ queue_t queue_create(int queue_size, int elem_size)
 {
   queue_t q;
 
+  if (queue_size <= 0 || elem_size <= 0) return NULL;
+
   q = (queue_t)malloc(sizeof(struct queue_s));
   if (q) {
     q->first = q->last = NULL;
     q->count = 0;
-    q->queue_size = (queue_size < DEFAULT_QSIZE) ? DEFAULT_QSIZE : queue_size;
-    q->elem_size = (elem_size <= 0) ? sizeof(int) : elem_size;
+    q->queue_size = queue_size;
+    q->elem_size = elem_size;
     //printf("Queue using Linked List!\n");
   }
 
@@ -65,6 +65,7 @@ int queue_enqueue(queue_t q, void *data)
   qnode *tmp;
 
   if (!q || !data) return EBADPARM;
+  if (q->queue_size == q->count) return EFULL;
 
   tmp = (qnode *)malloc(sizeof(qnode) + q->elem_size);
   if (!tmp) return ENOMEMORY;

@@ -10,27 +10,34 @@
 #include <string.h>
 #include <queue.h>
 
-#define DEFAULT_QSIZE      512
+#define GET_ELEM_PTR(a, i, es)         ((void *)((char *)(a) + (i) * (es)))
+#define GET_ELEM_PTR_AT(q, i)          GET_ELEM_PTR((q)->arr, i, (q)->elem_size)
+#define GET_HEAD_ELEM_PTR(q)           GET_ELEM_PTR((q)->arr, (q)->head, (q)->elem_size)
+#define GET_TAIL_ELEM_PTR(q)           GET_ELEM_PTR((q)->arr, (q)->tail, (q)->elem_size)
+
+#define INCREMENT_WRAP(i, s)           ((++(i))%(s))
+#define INCREMENT_INDEX(q, i)          INCREMENT_WRAP(i, (q)->queue_size)
+#define INCREMENT_HEAD(q)              INCREMENT_WRAP((q)->head, (q)->queue_size)
+#define INCREMENT_TAIL(q)              INCREMENT_WRAP((q)->tail, (q)->queue_size)
 
 struct queue_s {
-  int first;
-  int last;
+  int head;
+  int tail;
   int queue_size;
   int elem_size;
   int count;
   void *arr;
 };
 
-
 queue_t queue_create(int queue_size, int elem_size)
 {
   queue_t q;
 
-  queue_size = (queue_size < DEFAULT_QSIZE) ? DEFAULT_QSIZE : queue_size;
-  elem_size = (elem_size <= 0) ? sizeof(int) : elem_size;
+  if (queue_size <= 0 || elem_size <= 0) return NULL;
+
   q = (queue_t)malloc(sizeof(struct queue_s) + queue_size * elem_size);
   if (q) {
-    q->first = q->last = -1;
+    q->head = q->tail = 0;
     q->count = 0;
     q->queue_size = queue_size;
     q->elem_size = elem_size;
@@ -52,21 +59,15 @@ void queue_destroy(queue_t q)
 
 int queue_enqueue(queue_t q, void *data)
 {
-  int target;
   void *tmp;
 
   if (!q || !data) return EBADPARM;
+  if (q->queue_size == q->count) return EFULL;
 
-  target = (q->last + 1) % q->queue_size;
-  if (target == q->first) return EFULL;
-
-  q->last = target;
-  tmp = (char *)q->arr + (target * q->elem_size);
+  tmp = GET_TAIL_ELEM_PTR(q);
   memcpy(tmp, data, q->elem_size);
-
-  if (-1 == q->first) {
-    q->first = q->last;
-  }
+  //q->tail = (q->tail + 1) % q->queue_size;
+  INCREMENT_TAIL(q);
   q->count++;
 
   return EOK;
@@ -77,16 +78,12 @@ int queue_dequeue(queue_t q, void *data)
   void *tmp;
 
   if (!q || !data) return EBADPARM;
-  if (-1 == q->first) return EEMPTY;
+  if (0 == q->count) return EEMPTY;
 
-  tmp = (char *)q->arr + (q->first * q->elem_size);
+  tmp = GET_HEAD_ELEM_PTR(q);
   memcpy(data, tmp, q->elem_size);
-
-  if (q->first == q->last) {
-    q->first = q->last = -1;
-  } else {
-    q->first = (q->first + 1) % q->queue_size;
-  }
+  //q->head = (q->head + 1) % q->queue_size;
+  INCREMENT_HEAD(q);
   q->count--;
 
   return EOK;
@@ -99,38 +96,22 @@ int queue_length(queue_t q)
 
 void queue_display(queue_t q, queue_dispfn_t fn)
 {
-  int i, count = 1, limit;
+  int i, cur;
 
-  if (!q || -1 == q->first) {
+  if (!q || 0 == q->count) {
     printf("Queue is Empty!\n");
     return;
   }
 
   printf("[%d]: ", q->count);
-  limit = (q->first <= q->last) ? q->last : q->queue_size - 1;
-  for (i = q->first; i <= limit; i++, count++) {
-    //printf("%4d (0x%x) ", q->arr[i], (int)&q->arr[i]);
+  //for (cur = q->head, i = 0; i < q->count; i++, cur = (cur + 1) % q->queue_size) {
+  for (cur = q->head, i = 0; i < q->count; i++, INCREMENT_INDEX(q, cur)) {
     if (fn) {
-      fn(q->arr + i * q->elem_size);
+      fn(GET_ELEM_PTR_AT(q, cur));
     } else {
-      //printf(" (0x%x) ", (int)((char *)q->arr + i * q->elem_size));
-      printf(" %10d", *(int *)((char *)q->arr + i * q->elem_size));
+      printf(" %10d", *(int *)(GET_ELEM_PTR_AT(q, cur)));
     }
-    if (!(count & 0x7)) {
-      printf("\n");
-    }
-  }
-
-  limit = (q->first <= q->last) ? -1 : q->last;
-  for (i = 0; i <= limit; i++, count++) {
-    //printf("%4d (0x%x) ", q->arr[i], (int)&q->arr[i]);
-    if (fn) {
-      fn(q->arr + i * q->elem_size);
-    } else {
-      //printf(" (0x%x) ", (int)((char *)q->arr + i * q->elem_size));
-      printf(" %10d", *(int *)((char *)q->arr + i * q->elem_size));
-    }
-    if (!(count & 0x7)) {
+    if (!((i + 1) & 0x7)) {
       printf("\n");
     }
   }
