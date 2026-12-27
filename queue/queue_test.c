@@ -8,10 +8,10 @@
 #include <stdio.h>
 #include "queue.h"
 
-static void queue_test_display(void *p)
-{
-  printf(" %10d", *(int *)p);
-}
+//static void queue_test_display(void *p)
+//{
+//  printf(" %10d", *(int *)p);
+//}
 
 static void queue_test_empty_queue(queue_t q)
 {
@@ -208,7 +208,9 @@ static int queue_test_1000_enqueue_1000_dequeue()
   return test_status;
 }
 
-/* Test Description: Verify enqueue followed by dequeue 1000 times */
+/* Test Description: Verify enqueue followed by dequeue 1000 times
+ *   Note: Also tests wrap around test scenario as queue size < 1000
+*/
 static int queue_test_enqueue_dequeue_1000()
 {
   int i, elem, res, test_status = 0; /* SUCCESS */
@@ -216,8 +218,8 @@ static int queue_test_enqueue_dequeue_1000()
 
   printf("Queue Test 2: Verify enqueue followed by dequeue 1000 times\n");
 
-  printf("Creating a queue of size 1..\n");
-  q = queue_create(1, sizeof(int));
+  printf("Creating a queue of size 10..\n");
+  q = queue_create(10, sizeof(int));
   if (!q) {
     printf("Failed: Unable to create queue. Exiting test..\n");
     return 1;

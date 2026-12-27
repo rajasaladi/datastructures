@@ -15,7 +15,7 @@
 #define GET_HEAD_ELEM_PTR(q)           GET_ELEM_PTR((q)->arr, (q)->head, (q)->elem_size)
 #define GET_TAIL_ELEM_PTR(q)           GET_ELEM_PTR((q)->arr, (q)->tail, (q)->elem_size)
 
-#define INCREMENT_WRAP(i, s)           ((++(i))%(s))
+#define INCREMENT_WRAP(i, s)           ((i)=((i)+1)%(s))
 #define INCREMENT_INDEX(q, i)          INCREMENT_WRAP(i, (q)->queue_size)
 #define INCREMENT_HEAD(q)              INCREMENT_WRAP((q)->head, (q)->queue_size)
 #define INCREMENT_TAIL(q)              INCREMENT_WRAP((q)->tail, (q)->queue_size)
@@ -66,7 +66,6 @@ int queue_enqueue(queue_t q, void *data)
 
   tmp = GET_TAIL_ELEM_PTR(q);
   memcpy(tmp, data, q->elem_size);
-  //q->tail = (q->tail + 1) % q->queue_size;
   INCREMENT_TAIL(q);
   q->count++;
 
@@ -82,7 +81,6 @@ int queue_dequeue(queue_t q, void *data)
 
   tmp = GET_HEAD_ELEM_PTR(q);
   memcpy(data, tmp, q->elem_size);
-  //q->head = (q->head + 1) % q->queue_size;
   INCREMENT_HEAD(q);
   q->count--;
 
@@ -104,7 +102,6 @@ void queue_display(queue_t q, queue_dispfn_t fn)
   }
 
   printf("[%d]: ", q->count);
-  //for (cur = q->head, i = 0; i < q->count; i++, cur = (cur + 1) % q->queue_size) {
   for (cur = q->head, i = 0; i < q->count; i++, INCREMENT_INDEX(q, cur)) {
     if (fn) {
       fn(GET_ELEM_PTR_AT(q, cur));
