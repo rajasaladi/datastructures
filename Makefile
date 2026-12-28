@@ -9,7 +9,7 @@ SUBDIRS := stack queue bst htable binheap sortselect trie disjset graph
 
 all:
 	for dir in $(SUBDIRS); do \
-		$(MAKE) -C $$dir; \
+		$(MAKE) -C $$dir || exit 1; \
 	done
 
 test:
