@@ -27,7 +27,7 @@ stack2_t stack2_create(int stack_size1, int stack_size2, int elem_size)
 
   stack_size1 = (stack_size1 <= 0) ? DEFAULT_STACKSIZE2 : stack_size1;
   stack_size2 = (stack_size2 <= 0) ? DEFAULT_STACKSIZE2 : stack_size2;
-  elem_size = (elem_size <= 0) ? sizeof(int) : elem_size;
+  elem_size = (elem_size <= 0) ? (int)sizeof(int) : elem_size;
   stack_size = stack_size1 + stack_size2;
 
   st = (stack2_t) malloc(sizeof(struct stack2_s) + stack_size * elem_size);

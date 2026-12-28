@@ -83,7 +83,10 @@ int check_paranthesis(char *s)
 int main()
 {
   char buf[100];
-  scanf("%s", buf);
+  if (1 != scanf("%99s", buf)) {
+    printf("Invalid input\n");
+    return 1;
+  }
   if (check_paranthesis(buf)) {
     printf("Parantheses Match!\n");
   }

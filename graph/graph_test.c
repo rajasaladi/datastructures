@@ -28,9 +28,9 @@ typedef struct graph_input_s {
 } graph_input_t;
 
 
-graph_input_t graphs[] = {
+static graph_input_t graphs[] = {
   /* Positive Edges */
-  "Positive Edges",
+  { "Positive Edges",
   "Graph has edges with only positive weights and has no cycle",
   6, 9, {
     {0, 1, 1}, {0, 2, 2},
@@ -39,10 +39,10 @@ graph_input_t graphs[] = {
     {3, 4, 7}, {3, 5, 8},
     {4, 5, 9},
     //{5, 0, 6},
-  },
+  } },
 
   /* Positive Edges - Cycle */
-  "Positive Edges with a cycle",
+  { "Positive Edges with a cycle",
   "Graph has edges with only positive weights but has a cycle",
   6, 9, {
     {0, 1, 1}, {0, 2, 2},
@@ -51,10 +51,10 @@ graph_input_t graphs[] = {
     {3, 4, 7}, {3, 5, 8},
     {4, 5, 9},
     {5, 0, 6},
-  },
+  } },
 
   /* Negative Edges */
-  "Negative Edges",
+  { "Negative Edges",
   "Graph has some edges with negative weights but has no cycle",
   6, 9, {
     {0, 1, -1}, {0, 2, 2},
@@ -63,10 +63,10 @@ graph_input_t graphs[] = {
     {3, 4, 7}, {3, 5, 8},
     {4, 5, 9},
     //{5, 0, -6},
-  },
+  } },
 
   /* Negative Edges - Cycle */
-  "Negative Edges with a cycle",
+  { "Negative Edges with a cycle",
   "Graph has some edges with negative weights and has a cycle",
   6, 9, {
     {0, 1, -1}, {0, 2, 2},
@@ -75,30 +75,30 @@ graph_input_t graphs[] = {
     {3, 4, 7}, {3, 5, 8},
     {4, 5, 9},
     {5, 0, -6},
-  },
+  } },
 
   /* Full Cycle */
-  "Full Cycle",
+  { "Full Cycle",
   "Graph is a full cycle i.e. all edges connect with each other to form a full cycle",
   6, 6, {
     {0, 1, 1}, {1, 2, 1}, {2, 3, 1}, {3, 4, 1}, {4, 5, 1}, {5, 0, 1},
-  },
+  } },
 
 #if 0
   /* Loop */
-  "Loop",
+  { "Loop",
   "Graph has a loop i.e. an edge connecting itself (at vertex 5)",
   6, 6, {
     {0, 1, 1}, {1, 2, 1}, {2, 3, 1}, {3, 4, 1}, {4, 5, 1}, {5, 5, 1},
-  },
+  } },
 #endif
 
   /* Disconnected Graph */
-  "Disconnected Graph",
+  { "Disconnected Graph",
   "Graph has vertices that are not connected with other vertices (4 and 5)",
   6, 4, {
     {0, 1, 1}, {1, 2, 1}, {2, 3, 1}, /* {3, 4, 1}, */ {4, 5, 1},
-  },
+  } },
 };
 
 graph_t graphTestCreate(int direct, graph_input_t *graph)

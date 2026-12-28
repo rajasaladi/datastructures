@@ -176,6 +176,7 @@ void quicksort(int *a, int n)
   return qsort(a, 0, n-1);
 }
 
+#if 0
 /* QSelect - Internal Recursive function to find kth smallest element
  * Note: Recursion is not needed here as there is only one path taken each time.
  *       Keeping it here for reference.
@@ -194,6 +195,7 @@ static int qselect (int *a, int k, int left, int right)
 
   return a[index];
 }
+#endif
 
 /* QSelect2 - Internal Iterative function to find kth smallest element */
 static int qselect2 (int *a, int n, int k)

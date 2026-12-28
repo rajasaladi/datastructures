@@ -14,7 +14,10 @@ int main()
   heap_t bh1, bh2;
 
   printf("Enter the number of elements for binary heap: ");
-  scanf("%d", &n);
+  if (1 != scanf("%d", &n)) {
+    printf("Invalid number of elements\n");
+    return 1;
+  }
 
   bh1 = heap_create(HEAPTYPE_MIN, n);
   bh2 = heap_create(HEAPTYPE_MAX, n);
@@ -28,7 +31,12 @@ int main()
 
   printf("Please enter %d elements separated by space:\n", n);
   for (i = 0; i < n; i++) {
-    scanf("%d", &e1);
+    if (1 != scanf("%d", &e1)) {
+      printf("Invalid element\n");
+      heap_destroy(bh1);
+      heap_destroy(bh2);
+      return 1;
+    }
     printf("\nInsert(%d)\n", e1);
 
     /* Min Heap */

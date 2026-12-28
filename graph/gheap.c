@@ -8,7 +8,7 @@
 */
 #include <stdio.h>
 #include <stdlib.h>
-#include <gheap.h>
+#include "gheap.h"
 
 typedef struct heape_s {
   int key;
@@ -26,6 +26,8 @@ struct heap_s {
 heap_t heap_create(int type, int size)
 {
   heap_t h;
+
+  if (HEAPTYPE_MIN != type) return NULL;
 
   if (size < 1) size = HEAPSIZE_MIN;
   h = (heap_t)malloc(sizeof(struct heap_s) + size * sizeof(heape_t));

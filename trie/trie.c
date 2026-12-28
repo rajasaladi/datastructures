@@ -42,7 +42,7 @@ struct trie_s {
 */
 static tnode *trie_find_internal(tnode *p, char *word, tnode **pparent)
 {
-  int i, j;
+  int i;
   tnode *parent;
 
   parent = NULL;

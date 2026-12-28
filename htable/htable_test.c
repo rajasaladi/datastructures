@@ -17,7 +17,7 @@
 
 int htable_test_1000(htable_t htable)
 {
-  int i, j, fail_count, result, elem, test_status = 0; /* SUCCESS */
+  int i, j, fail_count, result, test_status = 0; /* SUCCESS */
 
   printf("Hash Table Test 1.1: Verify 1000 inserts and 1000 deletes\n");
   printf("Inserting keys 1 to 1000..\n");
@@ -63,7 +63,7 @@ int htable_test_1000(htable_t htable)
 
 int htable_test_1000_neg(htable_t htable)
 {
-  int i, j, result, elem, fail_count, test_status = 0; /* SUCCESS */
+  int i, j, result, fail_count, test_status = 0; /* SUCCESS */
 
   printf("Hash Table Test 1.2: Verify 1000 inserts and 1000 deletes of negative keys\n");
   printf("Inserting keys -1 to -1000..\n");
@@ -109,7 +109,7 @@ int htable_test_1000_neg(htable_t htable)
 
 int htable_test_1000_both(htable_t htable)
 {
-  int i, j, fail_count, result, elem, test_status = 0; /* SUCCESS */
+  int i, j, fail_count, result, test_status = 0; /* SUCCESS */
 
   printf("Hash Table Test 1.3: Verify 1000 inserts and 1000 deletes of negative and positive keys\n");
   printf("Inserting keys -500 to 499..\n");
@@ -155,7 +155,7 @@ int htable_test_1000_both(htable_t htable)
 
 int htable_test_insert_delete_1000(htable_t htable)
 {
-  int i, j, fail_count, result, elem, test_status = 0; /* SUCCESS */
+  int i, j, fail_count, result, test_status = 0; /* SUCCESS */
 
   printf("Hash Table Test 2.1: Verify insert followed by delete 1000 times\n");
   printf("Inserting, checking and deleting keys 1 to 1000..\n");
@@ -192,7 +192,7 @@ int htable_test_insert_delete_1000(htable_t htable)
 
 int htable_test_insert_delete_1000_neg(htable_t htable)
 {
-  int i, j, result, fail_count, elem, test_status = 0; /* SUCCESS */
+  int i, j, result, fail_count, test_status = 0; /* SUCCESS */
 
   printf("Hash Table Test 2.2: Verify insert followed by delete 1000 times of negative keys\n");
   printf("Inserting, checking and deleting keys -1 to -1000..\n");

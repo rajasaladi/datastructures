@@ -11,9 +11,14 @@
 
 int most_frequent_element(int *a, int n, int *pfreq)
 {
-  int i, count, max_count = 0, most;
+  int i, count = 0, max_count = 0, most = -1;
   htable_t h;
   int num_bins;
+
+  if (!a || n < 1) {
+    if (pfreq) *pfreq = 0;
+    return -1;
+  }
 
   //num_bins = n/10;
   //num_bins = 1009;
@@ -54,21 +59,27 @@ void printArr(int *a, int n) {
 
 int main()
 {
-  int i, n, freq;
+  int i, n, most, freq;
   int ret = 0;
   static int a[100];
 
   printf("Enter the number of elements: ");
-  scanf("%d", &n);
+  if (1 != scanf("%d", &n)) {
+    printf("Invalid number of elements\n");
+    return 1;
+  }
 
   if (n <= 100) {
     printf("Enter the elements separated by space:\n");
     for (i = 0; i < n; i++) {
-      scanf("%d", &a[i]);
+      if (1 != scanf("%d", &a[i])) {
+        printf("Invalid element\n");
+        return 1;
+      }
     }
     printArr(a, n);
-    printf("Most frequent element is %d (%d)\n",
-                   most_frequent_element(a, n, &freq), freq);
+    most = most_frequent_element(a, n, &freq);
+    printf("Most frequent element is %d (%d)\n", most, freq);
   }
   else {
     printf("Error..\nNumber of elements > 100\n");

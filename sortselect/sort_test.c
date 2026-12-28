@@ -73,7 +73,10 @@ int main()
   int *inputArr, *tmpArr, *expected; /* Dynamic Arrays */
 
   printf("Enter the number of elements: ");
-  scanf("%d", &n);
+  if (1 != scanf("%d", &n)) {
+    printf("Invalid number of elements\n");
+    return 1;
+  }
 
   inputArr = (int *)malloc(n * sizeof(int));
   tmpArr = (int *)malloc(n * sizeof(int));
@@ -88,7 +91,13 @@ int main()
 
   printf("Enter %d elements separated by space:\n", n);
   for (i = 0; i < n; i++) {
-    scanf("%d", &inputArr[i]);
+    if (1 != scanf("%d", &inputArr[i])) {
+      printf("Invalid element\n");
+      free(inputArr);
+      free(tmpArr);
+      free(expected);
+      return 1;
+    }
   }
   printf("Array:\n");
   arrayPrint(inputArr, 0, n-1);

@@ -77,11 +77,12 @@ int getmax(int *a, int n)
 */
 void countingsort(int *a, int *tmp, int n, int exp)
 {
-  int i, digit;
+  //int digit;
+  int i;
   int count[10] = {0};
 
   for (i = 0; i < n; i++) {
-    digit = (a[i]/exp)%10;
+    //digit = (a[i]/exp)%10;
     //printf("(%d, %d), ", digit, a[i]);
     count[(a[i]/exp)%10]++;
   }

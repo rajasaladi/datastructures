@@ -10,7 +10,7 @@
 #include <graph.h>
 #include <queue.h>
 #include <stack.h>
-#include <gheap.h>
+#include "gheap.h"
 #include <disjset.h>
 
 #define MARK_NONE           0
@@ -105,7 +105,7 @@ void graphDestroy(graph_t g)
 
 void graphAddEdge(graph_t g, int u, int v, int weight)
 {
-  enode *p, *q;
+  enode *p, *q = NULL;
 
   if (!g || u >= g->numV || v >= g->numV) return;
 
@@ -162,7 +162,7 @@ void graphTpDFS(int *tp, vnode *vlist, int v, int *pCount)
 
 int graphTopologicalOrderDFS(graph_t g, int *tp, int size)
 {
-  int i, j, count, tmp;
+  int i, count;
 
   if (!g || !tp || size < g->numV) return -1;
 

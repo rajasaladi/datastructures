@@ -46,7 +46,7 @@ int disjset_test_union_find(disjset_t set, int num)
   return test_status;
 }
 
-int disjset_test_union_find_random(disjset_t set, int num)
+int disjset_test_union_find_random(disjset_t set)
 {
   int i, num1, num2, a, b, test_status = 0;
   int s1[] = {4, 8, 21, 19, 36, 48, 13, 27, 91};
@@ -109,7 +109,7 @@ int main()
   if (!set) return -1;
   //printf("Disjoint Set created..\n");
 
-  test_status |= disjset_test_union_find_random(set, num);
+  test_status |= disjset_test_union_find_random(set);
   disjsetDestroy(set);
   //printf("Disjoint Set destroyed..\n");
 

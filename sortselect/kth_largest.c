@@ -48,7 +48,10 @@ int main()
   char *kth[10] = { "th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th"};
 
   printf("Enter the number of elements: ");
-  scanf("%d", &n);
+  if (1 != scanf("%d", &n)) {
+    printf("Invalid number of elements\n");
+    return 1;
+  }
 
   a = (int *)malloc(2 * n * sizeof(int));
   if (!a) {
@@ -59,7 +62,11 @@ int main()
 
   printf("Enter %d elements separated by space:\n", n);
   for (i = 0; i < n; i++) {
-    scanf("%d", &a[i]);
+    if (1 != scanf("%d", &a[i])) {
+      printf("Invalid element\n");
+      free(a);
+      return 1;
+    }
   }
 
   printf("Array:\n");

@@ -40,6 +40,7 @@ int gDebug = 1;
 
 #define MAX(a,b)  (((a) > (b)) ? (a) : (b))
 
+/*
 static void avlstack_display_cb(void *param1)
 {
   avlnode *p = (avlnode *)param1;
@@ -48,6 +49,7 @@ static void avlstack_display_cb(void *param1)
   printf(" (%d, %d),", p->key, p->data);
   return;
 }
+*/
 
 static int height(avlnode *p)
 {
@@ -331,7 +333,6 @@ int avl_find(avl_t t, int key, int *pvalue)
 */
 int avl_insert(avl_t t, int key, int value)
 {
-  int count = 0;
   avlnode *p, *parent;
 
   if (!t) return EBADPARM;

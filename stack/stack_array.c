@@ -24,7 +24,7 @@ stack1_t stack_create(int stack_size, int elem_size)
   stack1_t st;
 
   stack_size = (stack_size < DEFAULT_STACKSIZE) ? DEFAULT_STACKSIZE : stack_size;
-  elem_size = (elem_size <= 0) ? sizeof(int) : elem_size;
+  elem_size = (elem_size <= 0) ? (int)sizeof(int) : elem_size;
   st = (stack1_t)malloc(sizeof(struct stack1_s) + stack_size * elem_size);
   if (st) {
     st->top = -1;

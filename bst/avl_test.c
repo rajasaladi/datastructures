@@ -193,7 +193,7 @@ int avl_test_median(avl_t t, int num, int bPrint)
 
 int avl_test_deleteall(avl_t t, int num, int bPrint)
 {
-  int i, res, elem;
+  int i, res;
   int test_status = 0; /* SUCCESS */
 
   printf("\n");

@@ -13,6 +13,7 @@ int most_frequent_element_sorted(int *a, int n, int *pfreq)
   int max_count, count, most, i;
 
   if (!a || n < 1) {
+    if (pfreq) *pfreq = 0;
     return -1;
   }
 
@@ -40,20 +41,26 @@ int most_frequent_element_sorted(int *a, int n, int *pfreq)
 
 int main()
 {
-  int i, n, freq;
+  int i, n, most, freq;
   int ret = 0;
   static int a[100];
 
   printf("Enter the number of elements: ");
-  scanf("%d", &n);
+  if (1 != scanf("%d", &n)) {
+    printf("Invalid number of elements\n");
+    return 1;
+  }
 
   if (n <= 100) {
     printf("Enter the elements separated by space:\n");
     for (i = 0; i < n; i++) {
-      scanf("%d", &a[i]);
+      if (1 != scanf("%d", &a[i])) {
+        printf("Invalid element\n");
+        return 1;
+      }
     }
-    printf("Most frequent element is %d (%d)\n",
-                  most_frequent_element_sorted(a, n, &freq), freq);
+    most = most_frequent_element_sorted(a, n, &freq);
+    printf("Most frequent element is %d (%d)\n", most, freq);
   }
   else {
     printf("Error..\nNumber of elements cannot be greater than 100\n");
