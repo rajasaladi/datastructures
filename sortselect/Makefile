@@ -1,61 +1,40 @@
-INC = -I . -I ../inc
-OBJDIR = obj
-BINDIR = bin
-LIBDIR = ../lib
-OBJ = $(OBJDIR)/*.o
-RM = rm -f
-RMDIR = rm -rf
-MKDIR = mkdir -p
-CFLAGS = -c -g
+include ../common.mk
 
-vpath %.o $(OBJDIR)
+bubblesort.o: $(OBJDIR) $(SRCDIR)/bubblesort.c $(INCDIR)/sort.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/bubblesort.o $(SRCDIR)/bubblesort.c
 
-.DEFAULT_GOAL := all
+insertionsort.o: $(OBJDIR) $(SRCDIR)/insertionsort.c $(INCDIR)/sort.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/insertionsort.o $(SRCDIR)/insertionsort.c
 
-$(OBJDIR):
-	$(MKDIR) $(OBJDIR)
+selectionsort.o: $(OBJDIR) $(SRCDIR)/selectionsort.c $(INCDIR)/sort.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/selectionsort.o $(SRCDIR)/selectionsort.c
 
-$(BINDIR):
-	$(MKDIR) $(BINDIR)
+heapsort.o: $(OBJDIR) $(SRCDIR)/heapsort.c $(INCDIR)/binheap.h $(INCDIR)/sort.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/heapsort.o $(SRCDIR)/heapsort.c
 
-$(LIBDIR):
-	$(MKDIR) $(LIBDIR)
+mergesort.o: $(OBJDIR) $(SRCDIR)/mergesort.c $(INCDIR)/sort.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/mergesort.o $(SRCDIR)/mergesort.c
 
-bubblesort.o: $(OBJDIR) bubblesort.c ../inc/sort.h
-	gcc $(INC) -o $(OBJDIR)/bubblesort.o $(CFLAGS) bubblesort.c
+quicksort.o: $(OBJDIR) $(SRCDIR)/quicksort.c $(INCDIR)/sort.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/quicksort.o $(SRCDIR)/quicksort.c
 
-insertionsort.o: $(OBJDIR) insertionsort.c ../inc/sort.h
-	gcc $(INC) -o $(OBJDIR)/insertionsort.o $(CFLAGS) insertionsort.c
-
-selectionsort.o: $(OBJDIR) selectionsort.c ../inc/sort.h
-	gcc $(INC) -o $(OBJDIR)/selectionsort.o $(CFLAGS) selectionsort.c
-
-heapsort.o: $(OBJDIR) heapsort.c ../inc/binheap.h ../inc/sort.h
-	gcc $(INC) -o $(OBJDIR)/heapsort.o $(CFLAGS) heapsort.c
-
-mergesort.o: $(OBJDIR) mergesort.c ../inc/sort.h
-	gcc $(INC) -o $(OBJDIR)/mergesort.o $(CFLAGS) mergesort.c
-
-quicksort.o: $(OBJDIR) quicksort.c ../inc/sort.h
-	gcc $(INC) -o $(OBJDIR)/quicksort.o $(CFLAGS) quicksort.c
-
-radixsort.o: $(OBJDIR) radixsort.c ../inc/sort.h
-	gcc $(INC) -o $(OBJDIR)/radixsort.o $(CFLAGS) radixsort.c
+radixsort.o: $(OBJDIR) $(SRCDIR)/radixsort.c $(INCDIR)/sort.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/radixsort.o $(SRCDIR)/radixsort.c
 
 libsort.a: $(LIBDIR) bubblesort.o insertionsort.o selectionsort.o heapsort.o mergesort.o quicksort.o radixsort.o
-	ar -cvq $(LIBDIR)/libsort.a $(OBJDIR)/bubblesort.o $(OBJDIR)/insertionsort.o $(OBJDIR)/selectionsort.o $(OBJDIR)/heapsort.o $(OBJDIR)/mergesort.o $(OBJDIR)/quicksort.o $(OBJDIR)/radixsort.o
+	$(AR) $(ARFLAGS) $(LIBDIR)/libsort.a $(OBJDIR)/bubblesort.o $(OBJDIR)/insertionsort.o $(OBJDIR)/selectionsort.o $(OBJDIR)/heapsort.o $(OBJDIR)/mergesort.o $(OBJDIR)/quicksort.o $(OBJDIR)/radixsort.o
 
-sort_test.o: $(OBJDIR) sort_test.c ../inc/sort.h
-	gcc $(INC) -o $(OBJDIR)/sort_test.o $(CFLAGS) sort_test.c
+sort_test.o: $(OBJDIR) $(SRCDIR)/sort_test.c $(INCDIR)/sort.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/sort_test.o $(SRCDIR)/sort_test.c
 
-kth_largest.o: $(OBJDIR) kth_largest.c ../inc/sort.h
-	gcc $(INC) -o $(OBJDIR)/kth_largest.o $(CFLAGS) kth_largest.c
+kth_largest.o: $(OBJDIR) $(SRCDIR)/kth_largest.c $(INCDIR)/sort.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/kth_largest.o $(SRCDIR)/kth_largest.c
 
 sort_test: $(BINDIR) sort_test.o bubblesort.o insertionsort.o selectionsort.o heapsort.o mergesort.o quicksort.o radixsort.o
-	gcc -o $(BINDIR)/sort_test $(OBJDIR)/sort_test.o $(OBJDIR)/bubblesort.o $(OBJDIR)/insertionsort.o $(OBJDIR)/selectionsort.o $(OBJDIR)/heapsort.o $(OBJDIR)/mergesort.o $(OBJDIR)/quicksort.o $(OBJDIR)/radixsort.o -L$(LIBDIR) -lbinheap
+	$(CC) $(LDFLAGS) -o $(BINDIR)/sort_test $(OBJDIR)/sort_test.o $(OBJDIR)/bubblesort.o $(OBJDIR)/insertionsort.o $(OBJDIR)/selectionsort.o $(OBJDIR)/heapsort.o $(OBJDIR)/mergesort.o $(OBJDIR)/quicksort.o $(OBJDIR)/radixsort.o -L$(LIBDIR) -lbinheap
 
 kth_largest: $(BINDIR) kth_largest.o heapsort.o quicksort.o
-	gcc -o $(BINDIR)/kth_largest $(OBJDIR)/kth_largest.o $(OBJDIR)/heapsort.o $(OBJDIR)/quicksort.o -L$(LIBDIR) -lbinheap
+	$(CC) $(LDFLAGS) -o $(BINDIR)/kth_largest $(OBJDIR)/kth_largest.o $(OBJDIR)/heapsort.o $(OBJDIR)/quicksort.o -L$(LIBDIR) -lbinheap
 
 libs: libsort.a
 

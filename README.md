@@ -77,6 +77,23 @@ stack libraries, and `sortselect` links the binary heap library (see the
 modules individually; the top-level Makefile already builds everything in
 the correct order.
 
+### Build options
+
+Compiler settings shared by all modules (`CC`, `CFLAGS`, `DFLAGS`, `LDFLAGS`,
+...) live in `common.mk`, which every module's Makefile includes.
+
+To build and test with AddressSanitizer, pass `ASAN=1`, either from the
+top-level folder or from a module's folder:
+
+```
+make ASAN=1
+make ASAN=1 test
+```
+
+Sanitized output goes to `asan/` subfolders (`<module>/obj/asan`,
+`<module>/bin/asan` and `lib/asan`), so it never mixes with the regular build.
+A top-level `make clean` removes both.
+
 ## Running the tests
 
 Each module's `bin/` folder holds its test programs. Most are self-contained:

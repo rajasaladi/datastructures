@@ -1,37 +1,16 @@
-INC = -I . -I ../inc
-OBJDIR = obj
-BINDIR = bin
-LIBDIR = ../lib
-OBJ = $(OBJDIR)/*.o
-RM = rm -f
-RMDIR = rm -rf
-MKDIR = mkdir -p
-CFLAGS = -c -g
+include ../common.mk
 
-vpath %.o $(OBJDIR)
-
-.DEFAULT_GOAL := all
-
-$(OBJDIR):
-	$(MKDIR) $(OBJDIR)
-
-$(BINDIR):
-	$(MKDIR) $(BINDIR)
-
-$(LIBDIR):
-	$(MKDIR) $(LIBDIR)
-
-disjset.o: $(OBJDIR) disjset.c ../inc/disjset.h
-	gcc $(INC) -o $(OBJDIR)/disjset.o $(CFLAGS) disjset.c
+disjset.o: $(OBJDIR) $(SRCDIR)/disjset.c $(INCDIR)/disjset.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/disjset.o $(SRCDIR)/disjset.c
 
 libdisjset.a: $(LIBDIR) disjset.o
-	ar -cvq $(LIBDIR)/libdisjset.a $(OBJDIR)/disjset.o
+	$(AR) $(ARFLAGS) $(LIBDIR)/libdisjset.a $(OBJDIR)/disjset.o
 
-disjset_test.o: $(OBJDIR) disjset_test.c ../inc/disjset.h
-	gcc $(INC) -o $(OBJDIR)/disjset_test.o $(CFLAGS) disjset_test.c
+disjset_test.o: $(OBJDIR) $(SRCDIR)/disjset_test.c $(INCDIR)/disjset.h
+	$(CC) $(CFLAGS) $(DFLAGS) $(INC) -o $(OBJDIR)/disjset_test.o $(SRCDIR)/disjset_test.c
 
 disjset_test: $(BINDIR) disjset.o disjset_test.o
-	gcc -o $(BINDIR)/disjset_test $(OBJDIR)/disjset.o $(OBJDIR)/disjset_test.o
+	$(CC) $(LDFLAGS) -o $(BINDIR)/disjset_test $(OBJDIR)/disjset.o $(OBJDIR)/disjset_test.o
 
 libs: libdisjset.a
 
